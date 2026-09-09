@@ -90,18 +90,18 @@ impl<I2C: embedded_hal_async::i2c::I2c, D: DelayNs> CY8CMBR3108<I2C,D> {
         config[0x7e] = (new_crc & 0xFF) as u8; // CRC low byte
         config[0x7f] = (new_crc >> 8) as u8; // CRC high byte
 
-        self.write_all(0x00, config).await;
-        self.update_configuration(
+        let _ = self.write_all(0x00, config).await;
+        let _ = self.update_configuration(
             registers::CY8CMBR3XXX_CTRL_CMD,
             CY8CMBR3XXX_CTRL_CMD_CALC_CRC,
         ).await;
         
-        self.delay.delay_ms(500);
+        let _ = self.delay.delay_ms(500);
 
-        self.update_configuration(registers::CY8CMBR3XXX_CTRL_CMD, CY8CMBR3XXX_CTRL_CMD_RESET)
+        let _ = self.update_configuration(registers::CY8CMBR3XXX_CTRL_CMD, CY8CMBR3XXX_CTRL_CMD_RESET)
             .await;
 
-        self.delay.delay_ms(100);
+        let _ = self.delay.delay_ms(100);
 
         let _ = self.wake_up();
 
@@ -145,7 +145,7 @@ impl<I2C: embedded_hal_async::i2c::I2c, D: DelayNs> CY8CMBR3108<I2C,D> {
 
     pub async fn read_all(&mut self) -> Result<[u8; CY8CMBR3108_CONFIG_SIZE], I2C::Error> {
         let mut read_buffer: [u8; CY8CMBR3108_CONFIG_SIZE] = [0; CY8CMBR3108_CONFIG_SIZE];
-        self.i2c
+        let _ =  self.i2c
             .write_read(self.address, &[0x00], &mut read_buffer).await;
         Ok(read_buffer)
     }
@@ -159,24 +159,24 @@ impl<I2C: embedded_hal_async::i2c::I2c, D: DelayNs> CY8CMBR3108<I2C,D> {
         data[0] = register; // First byte is the register address
         data[1..].copy_from_slice(&config); // Copy config data after the register
 
-        self.i2c.write(self.address, &data).await;
+        let _ =  self.i2c.write(self.address, &data).await;
         Ok(true)
     }
 
     async fn read_configuration_2_bytes(&mut self, register: u8) -> Result<u16, I2C::Error> {
         let mut read_buffer: [u8; 2] = [0; 2];
-        self.i2c
+        let _ =  self.i2c
             .write_read(self.address, &[register], &mut read_buffer).await;
         Ok(u16::from_ne_bytes([read_buffer[0], read_buffer[1]]))
     }
     async fn read_configuration_1_byte(&mut self, register: u8) -> Result<[u8; 1], I2C::Error> {
         let mut read_buffer: [u8; 1] = [0; 1];
-        self.i2c
+        let _ =  self.i2c
             .write_read(self.address, &[register], &mut read_buffer).await;
         Ok(read_buffer)
     }
     async fn update_configuration(&mut self, register: u8, data: u8) -> Result<bool, I2C::Error> {
-        self.i2c.write(self.address, &[register, data]).await;
+        let _ = self.i2c.write(self.address, &[register, data]).await;
         Ok(true)
     }
 }
