@@ -58,22 +58,14 @@ pub mod registers {
 ///
 /// The last two bytes hold the CRC and are recalculated before writing.
 pub const DEFAULT_CONFIG: [u8; CY8CMBR3108_CONFIG_SIZE] = [
-    0xFF, 0x00, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x55, 0x55, 0x00, 0x00, 0x80, 0x80, 0x80, 0x80,
-    0x80, 0x80, 0x80, 0x80, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80,
-    0x05, 0x00, 0x00, 0x02, 0x00, 0x02, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x1E, 0x1E, 0x00,
-    0x00, 0x1E, 0x1E, 0x00, 0x00, 0x00, 0x01, 0x01,
-    0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x10, 0x03, 0x01, 0x58,
-    0x00, 0x37, 0x06, 0x00, 0x00, 0x0A, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x11, 0x9C,
+    0xFF, 0x00, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x55, 0x55, 0x00, 0x00, 0x80, 0x80, 0x80, 0x80,
+    0x80, 0x80, 0x80, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x05, 0x00, 0x00, 0x02, 0x00, 0x02, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x1E, 0x1E, 0x00, 0x00, 0x1E, 0x1E, 0x00, 0x00, 0x00, 0x01, 0x01,
+    0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x03, 0x01, 0x58,
+    0x00, 0x37, 0x06, 0x00, 0x00, 0x0A, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x11, 0x9C,
 ];
 
 impl<I2C: embedded_hal_async::i2c::I2c, D: DelayNs> CY8CMBR3108<I2C, D> {
@@ -91,7 +83,7 @@ impl<I2C: embedded_hal_async::i2c::I2c, D: DelayNs> CY8CMBR3108<I2C, D> {
     ///
     /// # Errors
     ///
-    /// Returns [`I2C::Error`] if a bus error occurs.
+    /// Returns an I2C bus error if a transfer fails.
     pub async fn init(&mut self) -> Result<bool, I2C::Error> {
         self.ready().await
     }
@@ -100,7 +92,7 @@ impl<I2C: embedded_hal_async::i2c::I2c, D: DelayNs> CY8CMBR3108<I2C, D> {
     ///
     /// # Errors
     ///
-    /// Returns [`I2C::Error`] if a bus error occurs.
+    /// Returns an I2C bus error if a transfer fails.
     pub async fn ready(&mut self) -> Result<bool, I2C::Error> {
         for _ in 0..2 {
             if let Ok(family_id) = self.get_family_id().await {
@@ -116,7 +108,7 @@ impl<I2C: embedded_hal_async::i2c::I2c, D: DelayNs> CY8CMBR3108<I2C, D> {
     ///
     /// # Errors
     ///
-    /// Returns [`I2C::Error`] if a bus error occurs.
+    /// Returns an I2C bus error if a transfer fails.
     pub async fn write_configuration(&mut self) -> Result<bool, I2C::Error> {
         let mut state = State::<CCITT_FALSE>::new();
         state.update(&DEFAULT_CONFIG[..CY8CMBR3108_CONFIG_SIZE - 2]);
@@ -143,7 +135,7 @@ impl<I2C: embedded_hal_async::i2c::I2c, D: DelayNs> CY8CMBR3108<I2C, D> {
     ///
     /// # Errors
     ///
-    /// Returns [`I2C::Error`] if a bus error occurs.
+    /// Returns an I2C bus error if a transfer fails.
     pub async fn wake_up(&mut self) -> Result<bool, I2C::Error> {
         for _ in 0..5 {
             if matches!(self.ready().await, Ok(true)) {
@@ -158,7 +150,7 @@ impl<I2C: embedded_hal_async::i2c::I2c, D: DelayNs> CY8CMBR3108<I2C, D> {
     ///
     /// # Errors
     ///
-    /// Returns [`I2C::Error`] if a bus error occurs.
+    /// Returns an I2C bus error if a transfer fails.
     pub async fn get_family_id(&mut self) -> Result<u8, I2C::Error> {
         self.read_configuration_1_byte(CY8CMBR3XXX_FAMILY_ID).await
     }
@@ -167,7 +159,7 @@ impl<I2C: embedded_hal_async::i2c::I2c, D: DelayNs> CY8CMBR3108<I2C, D> {
     ///
     /// # Errors
     ///
-    /// Returns [`I2C::Error`] if a bus error occurs.
+    /// Returns an I2C bus error if a transfer fails.
     pub async fn get_device_id(&mut self) -> Result<u16, I2C::Error> {
         self.read_configuration_2_bytes(CY8CMBR3XXX_DEVICE_ID).await
     }
@@ -176,25 +168,27 @@ impl<I2C: embedded_hal_async::i2c::I2c, D: DelayNs> CY8CMBR3108<I2C, D> {
     ///
     /// # Errors
     ///
-    /// Returns [`I2C::Error`] if a bus error occurs.
+    /// Returns an I2C bus error if a transfer fails.
     pub async fn get_device_revision(&mut self) -> Result<u16, I2C::Error> {
-        self.read_configuration_2_bytes(CY8CMBR3XXX_DEVICE_REV).await
+        self.read_configuration_2_bytes(CY8CMBR3XXX_DEVICE_REV)
+            .await
     }
 
     /// Reads the 16-bit button status register.
     ///
     /// # Errors
     ///
-    /// Returns [`I2C::Error`] if a bus error occurs.
+    /// Returns an I2C bus error if a transfer fails.
     pub async fn get_button_status(&mut self) -> Result<u16, I2C::Error> {
-        self.read_configuration_2_bytes(CY8CMBR3XXX_BUTTON_STAT).await
+        self.read_configuration_2_bytes(CY8CMBR3XXX_BUTTON_STAT)
+            .await
     }
 
     /// Reads the 16-bit proximity status register.
     ///
     /// # Errors
     ///
-    /// Returns [`I2C::Error`] if a bus error occurs.
+    /// Returns an I2C bus error if a transfer fails.
     pub async fn get_prox_status(&mut self) -> Result<u16, I2C::Error> {
         self.read_configuration_2_bytes(CY8CMBR3XXX_PROX_STAT).await
     }
@@ -203,7 +197,7 @@ impl<I2C: embedded_hal_async::i2c::I2c, D: DelayNs> CY8CMBR3108<I2C, D> {
     ///
     /// # Errors
     ///
-    /// Returns [`I2C::Error`] if a bus error occurs.
+    /// Returns an I2C bus error if a transfer fails.
     pub async fn read_all(&mut self) -> Result<[u8; CY8CMBR3108_CONFIG_SIZE], I2C::Error> {
         let mut read_buffer = [0u8; CY8CMBR3108_CONFIG_SIZE];
         self.i2c

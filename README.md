@@ -1,4 +1,4 @@
-```
+```text
  ⡎⠑⢇⢸⢎⡱⡎⠑⡷⢾⣏⡱⣏⡱⢉⡹⢺ ⣎⣵⢎⡱ ⡏⢱⣏⡱⡇⡇⢸⣏⡉⣏⡱
  ⠣⠔ ⠇⠣⠜⠣⠔⠇⠸⠧⠜⠇⠱⠤⠜⠼⠄⠫⠜⠣⠜ ⠧⠜⠇⠱⠇⠸⠃⠧⠤⠇⠱
  Embedded HAL I2C driver for the CY8CMBR3108 Touch Controller
@@ -6,15 +6,9 @@
 
 # CY8CMBR3108 Touch Controller Driver
 
-Embedded HAL I2C driver for the [CY8CMBR3108 CapSense® Controller](docs/infineon-cy8cmbr3002-cy8cmbr3102-cy8cmbr3106s-cy8cmbr3108-cy8cmbr3110-cy8cmbr3116-datasheet-en.pdf).
+Async `no_std` I2C driver for the [CY8CMBR3108 CapSense® Controller](docs/infineon-cy8cmbr3002-cy8cmbr3102-cy8cmbr3106s-cy8cmbr3108-cy8cmbr3110-cy8cmbr3116-datasheet-en.pdf).
 
-The CY8CMBR3108 is a low-power, high-performance capacitive touch controller designed for portable applications that require precise touch sensing with minimal power consumption.
-
-Featuring:
-- Ultra-low-power operation with high performance
-- Capacitive sensing technology for reliable touch detection
-- Digital I/O for easy integration
-- Configurable sensitivity and thresholds
+The crate uses `embedded-hal` 1.0 and `embedded-hal-async` 1.0. It covers configuration writes, CRC calculation, reset and wake-up, and reads from the status and identification registers.
 
 > [!CAUTION]
 > This project is actively being developed with frequent breaking changes. APIs may shift, features are incomplete, and stability is not guaranteed. Use at your own risk and expect regular updates that might require code adjustments. Have fun!
@@ -22,34 +16,40 @@ Featuring:
 > [!IMPORTANT]
 > **Hi Squeaky Things** can happen at any time. This driver let the [_Little Weirdo_](https://github.com/hi-squeaky-things/little-weirdo) squeak, squuuueak, squeeeeeaak, squeaaaaaaaaak!
 
-## Examples
+## Installation
 
-In the `examples` folder you'll find:
+Add the crate to your `Cargo.toml`:
 
-1. `touch_test.rs` - Basic example that initializes the touch controller and checks for touch events
+```toml
+[dependencies]
+driver_cy8cmbr3108 = "0.2.0"
+```
 
 ## Features
 
-- Device initialization and readiness check
-- Family ID, device ID, and revision reading
-- Configuration register access
-- Touch detection capabilities
-- Low-power operation support
+- Device readiness check and wake-up with retries
+- Family ID, device ID, and revision reads
+- 128-byte configuration write with CRC-16/CCITT-FALSE calculation
+- Reset command after configuration
+- Button status and proximity status reads
+- Full configuration register block read
 
-## Usage
+## Examples
 
-Add to your `Cargo.toml`:
-```toml
-[dependencies]
-driver_cy8cmbR3108 = { git = "https://github.com/hi-squeaky-things/driver-cy8cmbR3108" }
-```
+The `examples` folder contains:
 
-## Configuration
+1. `touch_test.rs` - initializes the controller, writes the configuration, and prints button and proximity status
+2. `scan_i2c.rs` - scans the I2C bus for connected devices
 
-The driver is configured for:
-- Default I2C address: 0x37
-- Standard touch detection parameters
-- Automatic device identification
+## API notes
+
+- The default I2C address is `0x37` (`CY8CMBR3108_I2C_ADDR`).
+- `write_configuration` writes `DEFAULT_CONFIG` and replaces its final two bytes with the calculated CRC.
+- Two-byte register reads are decoded as little-endian.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## Credits
 
