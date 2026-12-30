@@ -1,18 +1,20 @@
 [package]
 name = "driver_cy8cmbr3108"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 authors = ["Daniël <daniel@hi-squeaky-things.nl>"]
-description = "A Rust #no-std I2C driver for the CY8CMBR3108 Touch Controller."
+description = "A no_std async I2C driver for the CY8CMBR3108 touch controller."
 license = "MIT"
-repository = "https://github.com/hi-squeaky-things/driver-cy8cmbR3108"
-keywords = ["no-std", "i2c", "driver", "cy8cmbR3108", "touch", "embedded"]
+repository = "https://github.com/hi-squeaky-things/driver-cy8cmbr3108"
+readme = "README.md"
+documentation = "https://docs.rs/driver_cy8cmbr3108"
+keywords = ["no-std", "i2c", "driver", "cy8cmbr3108", "touch"]
 categories = ["embedded"]
 
 [dependencies]
 crc16 = "0.4.0"
-embedded-hal = { version = "1.0.0" }
-embedded-hal-async = { version = "1.0.0" }
+embedded-hal = "1.0.0"
+embedded-hal-async = "1.0.0"
 
 [dev-dependencies]
 esp-backtrace = { version = "0.18.1", features = ["panic-handler", "println", "esp32s3"] }
